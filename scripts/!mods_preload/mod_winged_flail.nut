@@ -10,7 +10,7 @@
 ::WingedFlail <- {
 	ID = "mod_winged_flail",
 	Name = "Winged Flail",
-	Version = "0.1.0",
+	Version = "0.1.1",
 
 	Script = "weapons/winged_flail",
 	NamedScript = "weapons/named/named_winged_flail",

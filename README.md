@@ -1,7 +1,7 @@
 # Winged Flail
 
-A **Battle Brothers** mod that adds a new weapon: the **Winged Flail**, a one-handed war flail with a long steel haft
-bound in brass and a single winged head on a heavy chain. Famed versions of it can turn up as well.
+A **Battle Brothers** mod that adds a new weapon: the **Winged Flail**, a one-handed war flail: a worn wooden haft,
+a plain iron chain and a single winged iron head. Famed versions of it can turn up as well.
 
 ## The weapon
 
@@ -23,8 +23,9 @@ With Reforged it has the Reach of a one-handed flail (4).
 
 A named version with a famed name ("Death Knell", "Vespers", "Ser Konrad's Raven", ...), worth 3400 crowns. Like every
 famed weapon it rolls better numbers than the plain one: more damage, more armor damage, more durability, less
-weight and so on. It comes in two looks: **gilded** (blued haft, golden wings) and **crimson** (red leather grip,
-silver wings).
+weight and so on. It comes in three looks: **gilded** (blued haft, golden wings), **crimson** (red leather grip,
+silver wings) and **blackened** (gunmetal steel with brass fittings, the flanges pierced, the chain with riveted
+leather links).
 
 ## Where to find it
 
@@ -54,9 +55,13 @@ load.
   bbrusher handles that, so the source PNGs are the right way up.
 - All art is drawn by `tools/WingedFlailArt.cs` (C#, System.Drawing): load it with PowerShell's
   `Add-Type -ReferencedAssemblies System.Drawing -Path tools/WingedFlailArt.cs`, then
-  `[WingedFlailArt]::RenderAll('<folder>')`. The looks are the `Plain`, `Gilded` and `Crimson` styles in that file.
+  `[WingedFlailArt]::RenderAll('<folder>')`. The looks are the `Plain`, `Gilded`, `Crimson` and `Blackened` styles in that file.
 
 ## Changelog
+
+**0.1.1**
+- The plain Winged Flail is now a soldier's weapon: worn wooden haft, plain iron chain, plain iron head
+- New famed look: **blackened** (gunmetal steel, brass fittings, pierced flanges, leather-linked chain)
 
 **0.1.0**
 - First version: the Winged Flail and its famed version; sold by weaponsmiths and armories, carried by bandit leaders,

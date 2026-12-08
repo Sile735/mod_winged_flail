@@ -9,7 +9,7 @@ this.winged_flail <- this.inherit("scripts/items/weapons/weapon", {
 		this.weapon.create();
 		this.m.ID = "weapon.winged_flail";
 		this.m.Name = "Winged Flail";
-		this.m.Description = "A haft of blackened steel bound in brass, with a single winged head on a heavy chain. Forged for war rather than threshing, it swings over or around shield cover and lands like a falling bell.";
+		this.m.Description = "A worn wooden haft and a plain iron chain, ending in a single winged head of iron. Made for war rather than threshing, it swings over or around shield cover and lands like a falling bell.";
 		this.m.Categories = "Flail, One-Handed";	// MSU builds the weapon type from this when it is installed
 		this.m.IconLarge = "weapons/melee/winged_flail_01.png";
 		this.m.Icon = "weapons/melee/winged_flail_01_70x70.png";

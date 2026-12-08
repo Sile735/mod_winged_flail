@@ -6,7 +6,7 @@ this.named_winged_flail <- this.inherit("scripts/items/weapons/named/named_weapo
 	function create()
 	{
 		this.named_weapon.create();
-		this.m.Variant = this.Math.rand(1, 2);	// 1 gilded, 2 crimson
+		this.m.Variant = this.Math.rand(1, 3);	// 1 gilded, 2 crimson, 3 blackened
 		this.updateVariant();
 		this.m.ID = "weapon.named_winged_flail";
 		this.m.NameList = ::WingedFlail.FamedNames;

@@ -1,8 +1,10 @@
 <brush name="gfx/winged_flail.png" version="17">
-	<sprite id="icon_winged_flail_01" offsetY="35" ic="FF35332E" width="130" height="142" img="icons\icon_winged_flail_01.png" left="4" right="48" top="-62" bottom="10" />
-	<sprite id="icon_winged_flail_01_bloodied" offsetY="35" ic="FF37302B" width="130" height="142" img="icons\icon_winged_flail_01_bloodied.png" left="4" right="48" top="-62" bottom="10" />
+	<sprite id="icon_winged_flail_01" offsetY="35" ic="FF372F29" width="130" height="142" img="icons\icon_winged_flail_01.png" left="4" right="48" top="-62" bottom="10" />
+	<sprite id="icon_winged_flail_01_bloodied" offsetY="35" ic="FF392D27" width="130" height="142" img="icons\icon_winged_flail_01_bloodied.png" left="4" right="48" top="-62" bottom="10" />
 	<sprite id="icon_named_winged_flail_01" offsetY="35" ic="FF3A3832" width="130" height="142" img="icons\icon_named_winged_flail_01.png" left="4" right="48" top="-62" bottom="10" />
 	<sprite id="icon_named_winged_flail_01_bloodied" offsetY="35" ic="FF3B3530" width="130" height="142" img="icons\icon_named_winged_flail_01_bloodied.png" left="4" right="48" top="-62" bottom="10" />
 	<sprite id="icon_named_winged_flail_02" offsetY="35" ic="FF40342E" width="130" height="142" img="icons\icon_named_winged_flail_02.png" left="4" right="48" top="-62" bottom="10" />
 	<sprite id="icon_named_winged_flail_02_bloodied" offsetY="35" ic="FF42322C" width="130" height="142" img="icons\icon_named_winged_flail_02_bloodied.png" left="4" right="48" top="-62" bottom="10" />
+	<sprite id="icon_named_winged_flail_03" offsetY="35" ic="FF35332E" width="130" height="142" img="icons\icon_named_winged_flail_03.png" left="4" right="48" top="-62" bottom="10" />
+	<sprite id="icon_named_winged_flail_03_bloodied" offsetY="35" ic="FF37302B" width="130" height="142" img="icons\icon_named_winged_flail_03_bloodied.png" left="4" right="48" top="-62" bottom="10" />
 </brush>

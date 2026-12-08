@@ -39,10 +39,22 @@ public static class WingedFlailArt
 		public Color WingEdge;
 		public Color[] Core;		// 4 stops across the bell
 		public bool LeatherGrip;	// red leather wrapped around the lower haft instead of the lower brass strap
+		// The famed looks are richly made; the plain weapon is a soldier's tool:
+		public bool Wooden;			// worn wooden haft (grain, a knot, nicks) with iron bands and an iron butt cap
+		public bool PlainChain;		// plain iron links only (no leather strap links, no glints)
+		public bool Brass = true;	// brass collar, rim and knob on the head, brass straps on the haft (else plain iron)
+		public bool Slits = true;	// almond slits through the head's flanges
 	}
 
-	// Plain: blackened gunmetal steel with hard, cool highlights (after the Eventide flail head), brass fittings
+	// Plain: a worn wooden haft with iron bands, a plain iron chain and a plain iron winged head
 	public static readonly Style Plain = new Style {
+		Haft = new[] { Hex("#3a2414"), Hex("#8c5d34"), Hex("#5c391d"), Hex("#28170b") }, Pommel = Hex("#3a3d41"), Chain = Hex("#5a5f65"),
+		Wing = new[] { Hex("#5e646a"), Hex("#35393d"), Hex("#1c1e21") }, WingEdge = Hex("#7f868d"),
+		Core = new[] { Hex("#2a2d31"), Hex("#7c838a"), Hex("#3e4247"), Hex("#16181b") },
+		Wooden = true, PlainChain = true, Brass = false, Slits = false };
+	// Famed 3, blackened: gunmetal steel with hard, cool highlights after the Eventide flail head, brass fittings,
+	// a chain with riveted leather links
+	public static readonly Style Blackened = new Style {
 		Haft = new[] { Hex("#1c1e21"), Hex("#6a7077"), Hex("#2e3236"), Hex("#141518") }, Pommel = Hex("#2a2d31"), Chain = Hex("#4d5258"),
 		Wing = new[] { Hex("#6e747b"), Hex("#383c41"), Hex("#1a1c1f") }, WingEdge = Hex("#b4bcc4"),
 		Core = new[] { Hex("#2a2d31"), Hex("#a3aab2"), Hex("#44484e"), Hex("#16181b") } };
@@ -97,13 +109,79 @@ public static class WingedFlailArt
 	static void DrawHaft(Graphics g, Axis a)
 	{
 		var pts = new[] { On(a, 0, 0.5), On(a, 1, 0.5), On(a, 1, -0.5), On(a, 0, -0.5) };
-		// Dark steel, lit from the upper left
+		// Lit from the upper left
 		using (var br = Gradient(On(a, 0, 0.55), On(a, 0, -0.55),
 			S.Haft, new[] { 0f, 0.3f, 0.62f, 1f }))
 			g.FillPolygon(br, pts);
+		if (S.Wooden)
+		{
+			DrawWoodDetail(g, a);
+			using (var pen = MakePen(Outline, OutW)) g.DrawPolygon(pen, pts);
+			return;
+		}
 		// Fuller (a groove down the blade-like haft, as on the picture)
 		using (var pen = MakePen(Hex("#1b1d20", 170), a.w * 0.12)) g.DrawLine(pen, On(a, 0.16, -0.08), On(a, 0.7, -0.1));
 		using (var pen = MakePen(Hex("#a8b0b8", 150), a.w * 0.06)) g.DrawLine(pen, On(a, 0.16, 0.12), On(a, 0.7, 0.14));
+		using (var pen = MakePen(Outline, OutW)) g.DrawPolygon(pen, pts);
+	}
+
+	// Wood: grain running along the haft (slightly wavy, uneven), a knot, and a few nicks and dents from use.
+	// Fixed positions, so every render of the same look is identical.
+	static void DrawWoodDetail(Graphics g, Axis a)
+	{
+		// Grain: dark streaks and one lighter one, each wandering a little across the haft
+		double[][] grain = {	// across position, start, end, wave, alpha
+			new[] { 0.28, 0.04, 0.62, 0.04, 200 }, new[] { 0.05, 0.30, 0.97, 0.05, 180 }, new[] { -0.22, 0.02, 0.48, 0.03, 210 },
+			new[] { -0.30, 0.55, 0.98, 0.04, 200 }, new[] { 0.14, 0.66, 0.95, 0.03, 170 } };
+		foreach (var gr in grain)
+			using (var pen = MakePen(Hex("#24140a", (int)gr[4]), Math.Max(0.35, a.w * 0.07)))
+			{
+				var p = new PointF[9];
+				for (int i = 0; i < 9; i++) { double f = gr[1] + (gr[2] - gr[1]) * i / 8; p[i] = On(a, f, gr[0] + gr[3] * Math.Sin(i * 1.7)); }
+				g.DrawLines(pen, p);
+			}
+		using (var pen = MakePen(Hex("#b98a58", 110), Math.Max(0.2, a.w * 0.04)))
+			g.DrawLine(pen, On(a, 0.12, 0.36), On(a, 0.58, 0.33));
+		// Knot: a dark eye with grain bending around it
+		var k = On(a, 0.43, -0.05);
+		float kr = (float)(a.w * 0.16 * K);
+		using (var b = new SolidBrush(Hex("#1e1008", 210))) g.FillEllipse(b, k.X - kr * 1.4f, k.Y - kr, kr * 2.8f, kr * 2f);
+		using (var pen = MakePen(Hex("#2a170b", 150), Math.Max(0.2, a.w * 0.04)))
+			g.DrawEllipse(pen, k.X - kr * 2.2f, k.Y - kr * 1.6f, kr * 4.4f, kr * 3.2f);
+		// Nicks: small wedges cut into the edges, the wood showing lighter inside
+		foreach (var n in new[] { new[] { 0.22, 0.5 }, new[] { 0.36, -0.5 }, new[] { 0.6, 0.5 }, new[] { 0.69, -0.5 } })
+		{
+			double s = n[1], d = 0.035;
+			var tri = new[] { On(a, n[0] - d, s), On(a, n[0] + d, s), On(a, n[0] + d * 0.2, s * 0.55) };
+			using (var b = new SolidBrush(Hex("#a77a4a"))) g.FillPolygon(b, tri);
+			using (var pen = MakePen(Hex("#1c1008"), Math.Max(0.2, a.w * 0.05))) g.DrawLines(pen, tri);
+		}
+	}
+
+	// Plain iron band around the wooden haft from f0 to f1, with nail heads
+	static void DrawIronBand(Graphics g, Axis a, double f0, double f1, int nails)
+	{
+		var pts = new[] { On(a, f0, 0.56), On(a, f1, 0.56), On(a, f1, -0.56), On(a, f0, -0.56) };
+		using (var br = Gradient(On(a, f0, 0.56), On(a, f0, -0.56),
+			new[] { Hex("#2b2e32"), Hex("#868d94"), Hex("#454a50"), Hex("#1b1d20") }, new[] { 0f, 0.3f, 0.65f, 1f }))
+			g.FillPolygon(br, pts);
+		using (var pen = MakePen(Outline, OutW * 0.8)) g.DrawPolygon(pen, pts);
+		for (int i = 0; i < nails; i++)
+		{
+			var c = On(a, f0 + (f1 - f0) * ((i + 0.5) / nails), 0.18);
+			double r = Math.Max(0.5, a.w * 0.1) * K;
+			using (var b = new SolidBrush(Hex("#1b1d20"))) g.FillEllipse(b, (float)(c.X - r), (float)(c.Y - r), (float)(2 * r), (float)(2 * r));
+			using (var b = new SolidBrush(Hex("#a3aab1"))) g.FillEllipse(b, (float)(c.X - r * 0.5), (float)(c.Y - r * 0.6), (float)(r * 0.7), (float)(r * 0.7));
+		}
+	}
+
+	// Plain iron butt cap on the wooden haft
+	static void DrawButtCap(Graphics g, Axis a)
+	{
+		double L = a.w * 0.45;
+		var pts = new[] { On(a, 0, 0.58, -0.3), On(a, 0, 0.6, L * 0.7), On(a, 0, 0.35, L), On(a, 0, -0.35, L), On(a, 0, -0.6, L * 0.7), On(a, 0, -0.58, -0.3) };
+		using (var br = Gradient(On(a, 0, 0.6), On(a, 0, -0.6), new[] { Hex("#2b2e32"), Hex("#7c838a"), Hex("#3e4247"), Hex("#16181b") }, new[] { 0f, 0.3f, 0.65f, 1f }))
+			g.FillPolygon(br, pts);
 		using (var pen = MakePen(Outline, OutW)) g.DrawPolygon(pen, pts);
 	}
 
@@ -156,7 +234,7 @@ public static class WingedFlailArt
 			var st = g.Save();
 			g.TranslateTransform(m.X * K, m.Y * K);
 			g.RotateTransform((float)ang);
-			if (i % 3 == 1)
+			if (i % 3 == 1 && !S.PlainChain)
 			{
 				double sw = L.LinkW * 0.62;	// strap width
 				var strap = new RectangleF((float)(-len / 2 * K), (float)(-sw / 2 * K), (float)(len * K), (float)(sw * K));
@@ -176,8 +254,9 @@ public static class WingedFlailArt
 				var rect = new RectangleF((float)(-len / 2 * K), (float)(-wid / 2 * K), (float)(len * K), (float)(wid * K));
 				using (var pen = MakePen(Outline, L.LinkW * 0.55)) g.DrawEllipse(pen, rect);
 				using (var pen = MakePen(S.Chain, L.LinkW * 0.27)) g.DrawEllipse(pen, rect);
-				// a glint on the upper side of the link
-				using (var pen = MakePen(Hex("#b9c0c7", 170), L.LinkW * 0.1)) g.DrawArc(pen, rect, 200, 70);
+				// a glint on the upper side of the link (famed looks only: the plain chain is dull iron)
+				if (!S.PlainChain)
+					using (var pen = MakePen(Hex("#b9c0c7", 170), L.LinkW * 0.1)) g.DrawArc(pen, rect, 200, 70);
 			}
 			g.Restore(st);
 		}
@@ -213,6 +292,8 @@ public static class WingedFlailArt
 		g.TranslateTransform(L.Chain[4] * K, L.Chain[5] * K);
 		g.RotateTransform(L.HeadAngle);
 		float u = L.HeadSize * K / 10f;
+		// Fittings (collar, rim, knob): brass on the famed looks, iron on the plain one
+		var Fit = S.Brass ? GoldColors : S.Core; var FitStops = S.Brass ? GoldStops : new[] { 0f, 0.3f, 0.65f, 1f };
 		Func<double, double, PointF> H = (x, y) => new PointF((float)(x * u), (float)(y * u));
 		using (var pen = new Pen(Outline, OutW * K) { LineJoin = LineJoin.Round })
 		using (var edge = new Pen(S.WingEdge, 0.32f * K) { StartCap = LineCap.Round, EndCap = LineCap.Round })
@@ -223,7 +304,7 @@ public static class WingedFlailArt
 			g.DrawPolygon(pen, shackle);
 			// Brass collar under it
 			var collar = new[] { H(-1.0, 1.4), H(1.0, 1.4), H(1.35, 2.3), H(-1.35, 2.3) };
-			using (var b = Gradient(H(-1.35, 0), H(1.35, 0), GoldColors, GoldStops)) g.FillPolygon(b, collar);
+			using (var b = Gradient(H(-1.35, 0), H(1.35, 0), Fit, FitStops)) g.FillPolygon(b, collar);
 			g.DrawPolygon(pen, collar);
 
 			// Outer wings (behind): wide, sweeping out to raised tips and back down to the mouth
@@ -238,7 +319,7 @@ public static class WingedFlailArt
 					g.DrawPath(pen, path);
 				}
 				g.DrawBezier(edge, H(1.6 * s, 3.85), H(3.0 * s, 4.35), H(4.3 * s, 4.1), H(5.05 * s, 3.25));	// lit upper edge
-				DrawSlit(g, H, 3.3 * s, 5.5, 1.3, 0.32, 0.15 * s);
+				if (S.Slits) DrawSlit(g, H, 3.3 * s, 5.5, 1.3, 0.32, 0.15 * s);
 			}
 
 			// Inner flanges (in front): narrower, curling up into higher points; the left one catches the light
@@ -255,22 +336,22 @@ public static class WingedFlailArt
 					g.DrawPath(pen, path);
 				}
 				g.DrawBezier(edge, H(3.15 * s, 2.2), H(3.15 * s, 4.2), H(2.8 * s, 6.6), H(1.85 * s, 8.4));	// lit outer edge
-				DrawSlit(g, H, 2.15 * s, 4.9, 0.95, 0.26, 0.1 * s);
+				if (S.Slits) DrawSlit(g, H, 2.15 * s, 4.9, 0.95, 0.26, 0.1 * s);
 			}
 
 			// Central ridge plate, bevelled: light left face, dark right face, a hard highlight on the ridge
 			var plate = new[] { H(-0.8, 2.2), H(0.8, 2.2), H(0.75, 9.0), H(-0.75, 9.0) };
 			using (var b = Gradient(H(-0.8, 0), H(0.8, 0), S.Core, new[] { 0f, 0.3f, 0.6f, 1f })) g.FillPolygon(b, plate);
-			using (var hl = new Pen(Hex("#e9eef2", 220), 0.28f * K) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+			using (var hl = new Pen(Hex("#e9eef2", S.Brass ? 220 : 110), 0.28f * K) { StartCap = LineCap.Round, EndCap = LineCap.Round })
 				g.DrawLine(hl, H(-0.25, 2.6), H(-0.22, 8.6));
 			g.DrawPolygon(pen, plate);
 
 			// Brass rim along the mouth, and a brass knob under it
 			var rim = new[] { H(-1.9, 8.5), H(1.9, 8.5), H(1.8, 9.2), H(-1.8, 9.2) };
-			using (var b = Gradient(H(-1.9, 0), H(1.9, 0), GoldColors, GoldStops)) g.FillPolygon(b, rim);
+			using (var b = Gradient(H(-1.9, 0), H(1.9, 0), Fit, FitStops)) g.FillPolygon(b, rim);
 			g.DrawPolygon(pen, rim);
 			var knob = new RectangleF(H(-0.75, 9.1).X, H(-0.75, 9.1).Y, 1.5f * u, 1.1f * u);
-			using (var b = Gradient(H(-0.75, 0), H(0.75, 0), GoldColors, GoldStops)) g.FillEllipse(b, knob);
+			using (var b = Gradient(H(-0.75, 0), H(0.75, 0), Fit, FitStops)) g.FillEllipse(b, knob);
 			g.DrawEllipse(pen, knob);
 		}
 		g.Restore(st);
@@ -381,10 +462,11 @@ public static class WingedFlailArt
 				var a = MakeAxis(L.Haft);
 				if (L.HeadBehind) { DrawChain(g, L); DrawHead(g, L); }
 				DrawHaft(g, a);
-				DrawPommel(g, a);
+				if (S.Wooden) DrawButtCap(g, a); else DrawPommel(g, a);
 				if (S.LeatherGrip) DrawGrip(g, a, 0.02, 0.34);
+				else if (S.Wooden) DrawIronBand(g, a, 0.03, 0.09, 1);
 				else DrawStrap(g, a, 0.02, 0.14, 1);
-				DrawStrap(g, a, 0.73, 0.96, 3);
+				if (S.Wooden) DrawIronBand(g, a, 0.86, 0.96, 1); else DrawStrap(g, a, 0.73, 0.96, 3);
 				DrawRing(g, L);
 				if (!L.HeadBehind) { DrawChain(g, L); DrawHead(g, L); }
 				if (L.Blood != null) DrawBlood(g, big, L.Blood);
@@ -407,10 +489,11 @@ public static class WingedFlailArt
 
 	public static void RenderAll(string dir)
 	{
-		// The plain weapon, then the famed looks (named_01 gilded, named_02 crimson)
+		// The plain weapon, then the famed looks (named_01 gilded, named_02 crimson, named_03 blackened)
 		RenderSet(dir, Plain, "winged_flail_01", "icon_winged_flail_01");
 		RenderSet(dir, Gilded, "winged_flail_01_named_01", "icon_named_winged_flail_01");
 		RenderSet(dir, Crimson, "winged_flail_01_named_02", "icon_named_winged_flail_02");
+		RenderSet(dir, Blackened, "winged_flail_01_named_03", "icon_named_winged_flail_03");
 		S = Plain;
 	}
 
