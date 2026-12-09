@@ -29,11 +29,14 @@ leather links).
 
 ## Where to find it
 
-- **Weaponsmiths** sell the Winged Flail wherever they sell the Three-Headed Flail, just as often and at the same price.
-- **Armories**: towns with a fortified outpost or a stone watchtower sometimes have one at the marketplace.
-- **Bandit leaders** sometimes carry one into battle.
+It is a northern weapon: only northern weaponsmiths sell it, never marketplaces or southern shops.
+
+- **Weaponsmiths** in the north sell the Winged Flail wherever they sell the Three-Headed Flail, just as often and at the
+  same price.
+- **Bandits and undead** that fight with a Winged Mace sometimes carry a Winged Flail instead: bandit leaders and
+  Fallen Heroes, and with Reforged also Robber Barons.
 - **The famed version** turns up wherever famed weapons do: carried by champions, in the loot of locations, as a
-  reward, and now and then at a weaponsmith.
+  reward, and now and then at a northern weaponsmith. Southern weaponsmiths and gladiators never have one.
 
 ## Requirements
 
@@ -58,6 +61,13 @@ load.
   `[WingedFlailArt]::RenderAll('<folder>')`. The looks are the `Plain`, `Gilded`, `Crimson` and `Blackened` styles in that file.
 
 ## Changelog
+
+**0.1.2**
+- A northern weapon now: sold only by northern weaponsmiths (no marketplaces, no southern shops); southern
+  weaponsmiths and gladiators never have the famed one
+- Carried by every bandit and undead that can carry a Winged Mace: bandit leaders and Fallen Heroes, and with
+  Reforged also Robber Barons
+- The plain Winged Flail's inventory icon gets the same soft black outline as vanilla weapons
 
 **0.1.1**
 - The plain Winged Flail is now a soldier's weapon: worn wooden haft, plain iron chain, plain iron head

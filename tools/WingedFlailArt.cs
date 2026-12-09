@@ -415,14 +415,21 @@ public static class WingedFlailArt
 
 	// Famed glow: the soft red halo vanilla draws around every famed item's inventory icon (measured on the famed
 	// Flail and Three-Headed Flail: color 166,66,53, strongest ~110 alpha at the edge, fading out over ~7 px).
-	// The weapon's silhouette is blurred (three box-blur passes, roughly a Gaussian) and put behind the weapon.
-	static void AddFamedGlow(Bitmap b)
+	static void AddFamedGlow(Bitmap b) { AddHalo(b, 4, 3, 2.4f, 112, Color.FromArgb(166, 66, 53)); }
+
+	// Plain outline: the soft black rim vanilla draws around every plain item's inventory icon (measured on the
+	// Flail and Three-Headed Flail: black, ~145 alpha 1 px out from the weapon, ~35 at 2 px, gone by 3-4 px).
+	static void AddPlainOutline(Bitmap b) { AddHalo(b, 1, 2, 3.0f, 95, Color.Black); }
+
+	// A halo behind the weapon: its silhouette blurred (box blur of radius r, `passes` times; three passes are roughly
+	// a Gaussian), strengthened by `gain`, capped at `maxAlpha`, in `color`, and drawn underneath the weapon.
+	static void AddHalo(Bitmap b, int r, int passes, float gain, int maxAlpha, Color color)
 	{
-		int w = b.Width, h = b.Height, r = 4;
+		int w = b.Width, h = b.Height;
 		var a = new float[w * h];
 		for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) a[y * w + x] = b.GetPixel(x, y).A / 255f;
 		var t = new float[w * h];
-		for (int pass = 0; pass < 3; pass++)
+		for (int pass = 0; pass < passes; pass++)
 		{
 			for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)	// horizontal
 			{
@@ -440,18 +447,18 @@ public static class WingedFlailArt
 		for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
 		{
 			var c = b.GetPixel(x, y);
-			float ga = Math.Min(1f, a[y * w + x] * 2.4f) * (112f / 255f);	// glow alpha
-			float fa = c.A / 255f;										// weapon over glow
+			float ga = Math.Min(1f, a[y * w + x] * gain) * (maxAlpha / 255f);	// halo alpha
+			float fa = c.A / 255f;											// weapon over halo
 			float oa = fa + ga * (1 - fa);
 			if (oa <= 0) continue;
 			Func<int, int, int> mix = (fc, gc) => (int)Math.Round((fc * fa + gc * ga * (1 - fa)) / oa);
-			b.SetPixel(x, y, Color.FromArgb((int)Math.Round(oa * 255), mix(c.R, 166), mix(c.G, 66), mix(c.B, 53)));
+			b.SetPixel(x, y, Color.FromArgb((int)Math.Round(oa * 255), mix(c.R, color.R), mix(c.G, color.G), mix(c.B, color.B)));
 		}
 	}
 
 	// ---------------------------------------------------------------- whole weapon
 
-	public static void Render(int W, int Hgt, Layout L, string file, bool famedGlow = false)
+	public static void Render(int W, int Hgt, Layout L, string file, bool famedGlow = false, bool plainOutline = false)
 	{
 		using (var big = new Bitmap((int)(W * K), (int)(Hgt * K), PixelFormat.Format32bppArgb))
 		{
@@ -482,6 +489,7 @@ public static class WingedFlailArt
 				}
 				AddGrit(small, Path.GetFileName(file).GetHashCode());	// same grit for the same file name, wherever it is drawn
 				if (famedGlow) AddFamedGlow(small);
+				if (plainOutline) AddPlainOutline(small);
 				small.Save(file, ImageFormat.Png);
 			}
 		}
@@ -503,10 +511,10 @@ public static class WingedFlailArt
 		S = style;
 		// Large inventory icon: haft from the lower left up to the top, chain and head hanging down on the right
 		Render(70, 140, new Layout { Haft = new float[] { 14, 131, 33, 28, 6.6f, 8.0f }, Chain = new float[] { 34.5f, 22, 55, 16, 51, 92 }, Links = 10, LinkW = 4.3f, HeadAngle = 0, HeadSize = 26 },
-			Path.Combine(dir, ui + ".png"), style != Plain);
+			Path.Combine(dir, ui + ".png"), style != Plain, style == Plain);
 		// Small icon: closer in on the head
 		Render(70, 70, new Layout { Haft = new float[] { 3, 94, 22, 14, 8.6f, 10.4f }, Chain = new float[] { 23.5f, 8, 46, 2, 45, 38 }, Links = 6, LinkW = 5.0f, HeadAngle = 0, HeadSize = 27 },
-			Path.Combine(dir, ui + "_70x70.png"), style != Plain);	// famed icons glow red, the in-hand sprite does not
+			Path.Combine(dir, ui + "_70x70.png"), style != Plain, style == Plain);	// inventory icons: famed glow red, plain have a black rim; the in-hand sprite has neither
 		// In hand: the vanilla Flail's layout and size (44x72, same placement), as the game shows it: the haft rises from
 		// the grip at the lower left, the chain goes over its top and hangs straight down, the head low on the right.
 		// The chain is a little longer than the Flail's.
