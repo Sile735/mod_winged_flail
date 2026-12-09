@@ -62,6 +62,10 @@ load.
 
 ## Changelog
 
+**0.1.3**
+- The plain Winged Flail's wooden haft gets an iron hand guard a third of the way up, as on the Flail, so the hand
+  cannot slide up towards the chain
+
 **0.1.2**
 - A northern weapon now: sold only by northern weaponsmiths (no marketplaces, no southern shops); southern
   weaponsmiths and gladiators never have the famed one

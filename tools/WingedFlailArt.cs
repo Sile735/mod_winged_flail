@@ -175,6 +175,21 @@ public static class WingedFlailArt
 		}
 	}
 
+	// Hand guard on the wooden haft, as on the vanilla Flail: a raised iron collar a third of the way up that stops the
+	// hand from sliding up towards the chain. It flares out on its upper side (the side facing the chain), so the
+	// lower edge sits close on the wood and the upper edge stands proud of it.
+	static void DrawHandGuard(Graphics g, Axis a, double f0, double f1)
+	{
+		double fm = f0 + (f1 - f0) * 0.45;
+		var pts = new[] { On(a, f0, 0.6), On(a, fm, 0.8), On(a, f1, 0.82), On(a, f1, -0.82), On(a, fm, -0.8), On(a, f0, -0.6) };
+		using (var br = Gradient(On(a, f0, 0.82), On(a, f0, -0.82),
+			new[] { Hex("#26292d"), Hex("#7c838a"), Hex("#3e4247"), Hex("#141619") }, new[] { 0f, 0.3f, 0.65f, 1f }))
+			g.FillPolygon(br, pts);
+		// A worn, lighter upper rim where it meets the haft above
+		using (var pen = MakePen(Hex("#9aa1a8", 150), Math.Max(0.25, a.w * 0.06))) g.DrawLine(pen, On(a, f1, 0.62), On(a, f1, -0.2));
+		using (var pen = MakePen(Outline, OutW * 0.8)) g.DrawPolygon(pen, pts);
+	}
+
 	// Plain iron butt cap on the wooden haft
 	static void DrawButtCap(Graphics g, Axis a)
 	{
@@ -474,6 +489,7 @@ public static class WingedFlailArt
 				else if (S.Wooden) DrawIronBand(g, a, 0.03, 0.09, 1);
 				else DrawStrap(g, a, 0.02, 0.14, 1);
 				if (S.Wooden) DrawIronBand(g, a, 0.86, 0.96, 1); else DrawStrap(g, a, 0.73, 0.96, 3);
+				if (S.Wooden) DrawHandGuard(g, a, 0.33, 0.38);
 				DrawRing(g, L);
 				if (!L.HeadBehind) { DrawChain(g, L); DrawHead(g, L); }
 				if (L.Blood != null) DrawBlood(g, big, L.Blood);
