@@ -62,6 +62,10 @@ load.
 
 ## Changelog
 
+**0.1.5**
+- The plain Winged Flail's chain and head are lit like the vanilla Flail's: dark iron with bright highlights where the
+  light catches them. In hand, the links are chunkier and the head is a little bigger, so they read at a glance
+
 **0.1.4**
 - The plain Winged Flail's chain and head are a lighter iron, so they stand out on the battlefield instead of
   blending into grass and mud

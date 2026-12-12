@@ -46,11 +46,12 @@ public static class WingedFlailArt
 		public bool Slits = true;	// almond slits through the head's flanges
 	}
 
-	// Plain: a worn wooden haft with iron bands, a plain iron chain and a plain iron winged head
+	// Plain: a worn wooden haft with iron bands, a plain iron chain and a plain iron winged head. The iron is lit like
+	// the vanilla Flail's chain and ball: dark, near-black iron with hard warm-white highlights, so it reads on any ground.
 	public static readonly Style Plain = new Style {
-		Haft = new[] { Hex("#3a2414"), Hex("#8c5d34"), Hex("#5c391d"), Hex("#28170b") }, Pommel = Hex("#3a3d41"), Chain = Hex("#8d949b"),
-		Wing = new[] { Hex("#959ca3"), Hex("#5f656b"), Hex("#33373b") }, WingEdge = Hex("#c3c9cf"),
-		Core = new[] { Hex("#3a3e43"), Hex("#a7aeb5"), Hex("#5d6268"), Hex("#25282c") },
+		Haft = new[] { Hex("#3a2414"), Hex("#8c5d34"), Hex("#5c391d"), Hex("#28170b") }, Pommel = Hex("#3a3d41"), Chain = Hex("#4a4946"),
+		Wing = new[] { Hex("#6e6d69"), Hex("#3c3b39"), Hex("#1d1d1c") }, WingEdge = Hex("#d8d3c8"),
+		Core = new[] { Hex("#2b2a29"), Hex("#8f8d87"), Hex("#474643"), Hex("#151515") },
 		Wooden = true, PlainChain = true, Brass = false, Slits = false };
 	// Famed 3, blackened: gunmetal steel with hard, cool highlights after the Eventide flail head, brass fittings,
 	// a chain with riveted leather links
@@ -267,11 +268,21 @@ public static class WingedFlailArt
 			{
 				double wid = i % 2 == 0 ? L.LinkW : L.LinkW * 0.36;
 				var rect = new RectangleF((float)(-len / 2 * K), (float)(-wid / 2 * K), (float)(len * K), (float)(wid * K));
-				// The plain chain: a thinner dark rim around thicker iron, so it still reads on grass and mud at in-hand size
-				using (var pen = MakePen(Outline, L.LinkW * (S.PlainChain ? 0.5 : 0.55))) g.DrawEllipse(pen, rect);
-				using (var pen = MakePen(S.Chain, L.LinkW * (S.PlainChain ? 0.32 : 0.27))) g.DrawEllipse(pen, rect);
-				// a glint on the upper side of the link: bright on the famed looks, dull on the plain iron
-				using (var pen = MakePen(Hex(S.PlainChain ? "#c8ced4" : "#b9c0c7", S.PlainChain ? 120 : 170), L.LinkW * 0.1)) g.DrawArc(pen, rect, 200, 70);
+				if (S.PlainChain)
+				{
+					// As on the vanilla Flail: near-black gaps, dark iron, and a hard warm-white highlight on the upper
+					// left of every link (the light comes from the upper left, as on the rest of the weapon)
+					using (var pen = MakePen(Hex("#0a0a0a"), L.LinkW * 0.62)) g.DrawEllipse(pen, rect);
+					using (var pen = MakePen(S.Chain, L.LinkW * 0.34)) g.DrawEllipse(pen, rect);
+					using (var pen = MakePen(Hex("#ece7dc"), L.LinkW * 0.2)) g.DrawArc(pen, rect, 165, 75);
+				}
+				else
+				{
+					using (var pen = MakePen(Outline, L.LinkW * 0.55)) g.DrawEllipse(pen, rect);
+					using (var pen = MakePen(S.Chain, L.LinkW * 0.27)) g.DrawEllipse(pen, rect);
+					// a glint on the upper side of the link
+					using (var pen = MakePen(Hex("#b9c0c7", 170), L.LinkW * 0.1)) g.DrawArc(pen, rect, 200, 70);
+				}
 			}
 			g.Restore(st);
 		}
@@ -368,6 +379,21 @@ public static class WingedFlailArt
 			var knob = new RectangleF(H(-0.75, 9.1).X, H(-0.75, 9.1).Y, 1.5f * u, 1.1f * u);
 			using (var b = Gradient(H(-0.75, 0), H(0.75, 0), Fit, FitStops)) g.FillEllipse(b, knob);
 			g.DrawEllipse(pen, knob);
+
+			// Plain iron: hard warm-white highlights where the light from the upper left strikes, like the vanilla
+			// Flail's ball - the outer wings' upper edges, the inner flange's point, the ridge plate and the shackle
+			if (!S.Brass)
+			{
+				Action<double, double, double, double, int> spot = (x, y, rx, ry, a) => {
+					using (var b = new SolidBrush(Hex("#f2ede2", a))) g.FillEllipse(b, (float)((x - rx) * u), (float)((y - ry) * u), (float)(2 * rx * u), (float)(2 * ry * u));
+				};
+				spot(-3.3, 4.15, 0.75, 0.38, 255);	// left outer wing, upper edge
+				spot(3.9, 3.85, 0.5, 0.3, 200);		// right outer wing, upper edge (less light)
+				spot(-2.75, 3.0, 0.42, 0.55, 255);	// left inner flange, near its point
+				spot(-0.25, 3.4, 0.3, 0.75, 255);	// ridge plate, top
+				spot(-0.25, 6.6, 0.22, 0.45, 180);	// ridge plate, lower
+				spot(-0.35, 0.55, 0.3, 0.3, 230);	// shackle
+			}
 		}
 		g.Restore(st);
 	}
@@ -535,6 +561,8 @@ public static class WingedFlailArt
 		// the grip at the lower left, the chain goes over its top and hangs straight down, the head low on the right.
 		// The chain is a little longer than the Flail's.
 		var hand = new Layout { Haft = new float[] { 7.5f, 65.5f, 30, 9, 4.0f, 4.6f }, Chain = new float[] { 31.5f, 6, 38, 0, 36, 55 }, Links = 10, LinkW = 2.6f, HeadAngle = 0, HeadSize = 13 };
+		// The plain look: chunkier links and a slightly bigger head, as on the vanilla Flail, so they read at this size
+		if (style == Plain) { hand.LinkW = 3.2f; hand.HeadSize = 14.5f; hand.Chain[2] = 37; hand.Chain[4] = 35; hand.Chain[5] = 54; }
 		Render(44, 72, hand, Path.Combine(dir, handName + ".png"));
 		// Mostly on the head and wing tips, a little running up the chain
 		hand.Blood = new[] { new float[] { 36, 61, 3.4f }, new float[] { 31, 60, 2.0f }, new float[] { 41, 60, 2.0f }, new float[] { 36, 52, 1.6f }, new float[] { 37, 40, 1.3f }, new float[] { 36, 27, 1.1f } };
