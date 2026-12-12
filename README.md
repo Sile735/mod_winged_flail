@@ -62,6 +62,10 @@ load.
 
 ## Changelog
 
+**0.1.4**
+- The plain Winged Flail's chain and head are a lighter iron, so they stand out on the battlefield instead of
+  blending into grass and mud
+
 **0.1.3**
 - The plain Winged Flail's wooden haft gets an iron hand guard a third of the way up, as on the Flail, so the hand
   cannot slide up towards the chain

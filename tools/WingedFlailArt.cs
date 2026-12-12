@@ -48,9 +48,9 @@ public static class WingedFlailArt
 
 	// Plain: a worn wooden haft with iron bands, a plain iron chain and a plain iron winged head
 	public static readonly Style Plain = new Style {
-		Haft = new[] { Hex("#3a2414"), Hex("#8c5d34"), Hex("#5c391d"), Hex("#28170b") }, Pommel = Hex("#3a3d41"), Chain = Hex("#5a5f65"),
-		Wing = new[] { Hex("#5e646a"), Hex("#35393d"), Hex("#1c1e21") }, WingEdge = Hex("#7f868d"),
-		Core = new[] { Hex("#2a2d31"), Hex("#7c838a"), Hex("#3e4247"), Hex("#16181b") },
+		Haft = new[] { Hex("#3a2414"), Hex("#8c5d34"), Hex("#5c391d"), Hex("#28170b") }, Pommel = Hex("#3a3d41"), Chain = Hex("#8d949b"),
+		Wing = new[] { Hex("#959ca3"), Hex("#5f656b"), Hex("#33373b") }, WingEdge = Hex("#c3c9cf"),
+		Core = new[] { Hex("#3a3e43"), Hex("#a7aeb5"), Hex("#5d6268"), Hex("#25282c") },
 		Wooden = true, PlainChain = true, Brass = false, Slits = false };
 	// Famed 3, blackened: gunmetal steel with hard, cool highlights after the Eventide flail head, brass fittings,
 	// a chain with riveted leather links
@@ -267,11 +267,11 @@ public static class WingedFlailArt
 			{
 				double wid = i % 2 == 0 ? L.LinkW : L.LinkW * 0.36;
 				var rect = new RectangleF((float)(-len / 2 * K), (float)(-wid / 2 * K), (float)(len * K), (float)(wid * K));
-				using (var pen = MakePen(Outline, L.LinkW * 0.55)) g.DrawEllipse(pen, rect);
-				using (var pen = MakePen(S.Chain, L.LinkW * 0.27)) g.DrawEllipse(pen, rect);
-				// a glint on the upper side of the link (famed looks only: the plain chain is dull iron)
-				if (!S.PlainChain)
-					using (var pen = MakePen(Hex("#b9c0c7", 170), L.LinkW * 0.1)) g.DrawArc(pen, rect, 200, 70);
+				// The plain chain: a thinner dark rim around thicker iron, so it still reads on grass and mud at in-hand size
+				using (var pen = MakePen(Outline, L.LinkW * (S.PlainChain ? 0.5 : 0.55))) g.DrawEllipse(pen, rect);
+				using (var pen = MakePen(S.Chain, L.LinkW * (S.PlainChain ? 0.32 : 0.27))) g.DrawEllipse(pen, rect);
+				// a glint on the upper side of the link: bright on the famed looks, dull on the plain iron
+				using (var pen = MakePen(Hex(S.PlainChain ? "#c8ced4" : "#b9c0c7", S.PlainChain ? 120 : 170), L.LinkW * 0.1)) g.DrawArc(pen, rect, 200, 70);
 			}
 			g.Restore(st);
 		}
@@ -357,7 +357,7 @@ public static class WingedFlailArt
 			// Central ridge plate, bevelled: light left face, dark right face, a hard highlight on the ridge
 			var plate = new[] { H(-0.8, 2.2), H(0.8, 2.2), H(0.75, 9.0), H(-0.75, 9.0) };
 			using (var b = Gradient(H(-0.8, 0), H(0.8, 0), S.Core, new[] { 0f, 0.3f, 0.6f, 1f })) g.FillPolygon(b, plate);
-			using (var hl = new Pen(Hex("#e9eef2", S.Brass ? 220 : 110), 0.28f * K) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+			using (var hl = new Pen(Hex("#e9eef2", S.Brass ? 220 : 170), 0.28f * K) { StartCap = LineCap.Round, EndCap = LineCap.Round })
 				g.DrawLine(hl, H(-0.25, 2.6), H(-0.22, 8.6));
 			g.DrawPolygon(pen, plate);
 
